@@ -1048,29 +1048,254 @@ sap.ui.define([
 				}.bind(this)
 			});
 		},
+onEditarActividad: async function (oEvent) {
 
-		onEditarActividad: function (oEvent) {
-			let oButton = oEvent.getSource();
-			let oContext = oButton.getBindingContext("modeloFiltrado");
+			const oContexto = oEvent.getSource()
+				.getBindingContext("modeloFiltrado");
 
-			let oActividadClonada = Object.assign({}, oContext.getObject());
+			if (!oContexto) {
+				MessageBox.error("No se encontró la actividad.");
+				return;
+			}
 
-			this.getView().setModel(new JSONModel(oActividadClonada), "modeloEdicion");
+			const oActividad = oContexto.getObject();
+
+			const aProyectos = (this.aProyectosSAP || [])
+				.filter(o => o.clienteUuid === oActividad.ClientUuid);
+
+			const aRequerimientos = (this.aRequerimientosSAP || [])
+				.filter(o => o.proyectoUuid === oActividad.ProjectUuid);
+
+			const oModeloEdicion = new JSONModel({
+				RegistroUuid: oActividad.RegistroUuid,
+				fecha: oActividad.fecha,
+				fechaISO: oActividad.fechaISO,
+				cliente: oActividad.ClientUuid || "",
+				proyecto: oActividad.ProjectUuid || "",
+				requerimiento: oActividad.ReqUuid || "",
+				horas: String(oActividad.horas),
+				descripcion: oActividad.descripcion,
+				esCapacitacion: oActividad.esCapacitacion
+			});
+
+			this.getView().setModel(oModeloEdicion, "modeloEdicion");
+
+			this.getView().setModel(new JSONModel({
+				clientes: this.aClientesSAP || [],
+				proyectos: aProyectos,
+				requerimientos: aRequerimientos
+			}), "catalogosEdicion");
 
 			if (!this.oDialogoEdicion) {
-				Fragment.load({
+				this.oDialogoEdicion = await Fragment.load({
 					id: this.getView().getId(),
 					name: "ns.frontend.fragment.DialogEditarActividad",
 					controller: this
-				}).then(function (oDialog) {
-					this.oDialogoEdicion = oDialog;
-					this.getView().addDependent(this.oDialogoEdicion);
-					this.oDialogoEdicion.open();
-				}.bind(this));
-			} else {
-				this.oDialogoEdicion.open();
+				});
+
+				this.getView().addDependent(this.oDialogoEdicion);
 			}
+
+			this.oDialogoEdicion.open();
 		},
+
+
+			onClienteEdicionChange: function (oEvent) {
+
+				const sClienteUuid = oEvent.getSource().getSelectedKey();
+
+				const oEdicion = this.getView().getModel("modeloEdicion");
+				const oCatalogos = this.getView().getModel("catalogosEdicion");
+
+				oEdicion.setProperty("/cliente", sClienteUuid);
+				oEdicion.setProperty("/proyecto", "");
+				oEdicion.setProperty("/requerimiento", "");
+
+				oCatalogos.setProperty(
+					"/proyectos",
+					(this.aProyectosSAP || []).filter(
+						o => o.clienteUuid === sClienteUuid
+					)
+				);
+
+				oCatalogos.setProperty("/requerimientos", []);
+			},
+
+			onProyectoEdicionChange: function (oEvent) {
+
+				const sProyectoUuid = oEvent.getSource().getSelectedKey();
+
+				const oEdicion = this.getView().getModel("modeloEdicion");
+				const oCatalogos = this.getView().getModel("catalogosEdicion");
+
+				oEdicion.setProperty("/proyecto", sProyectoUuid);
+				oEdicion.setProperty("/requerimiento", "");
+
+				oCatalogos.setProperty(
+					"/requerimientos",
+					(this.aRequerimientosSAP || []).filter(
+						o => o.proyectoUuid === sProyectoUuid
+					)
+				);
+			},
+
+
+onGuardarEdicionSAP: async function () {
+
+			const oVista = this.getView();
+			const oDatos = oVista.getModel("modeloEdicion").getData();
+
+			const sRegistroUuid = oDatos.RegistroUuid;
+			const sDescripcion = String(
+				oDatos.descripcion || ""
+			).trim();
+
+			const nHoras = Number(oDatos.horas);
+			const bCapacitacion = Boolean(oDatos.esCapacitacion);
+
+			if (!sRegistroUuid) {
+				MessageBox.error(
+					"No se encontró el identificador de la actividad."
+				);
+				return;
+			}
+
+			if (!sDescripcion) {
+				MessageBox.error(
+					"La descripción es obligatoria."
+				);
+				return;
+			}
+
+			if (!Number.isFinite(nHoras) || nHoras <= 0) {
+				MessageBox.error(
+					"Ingresa una cantidad de horas válida."
+				);
+				return;
+			}
+
+			if (!bCapacitacion &&
+				(!oDatos.cliente ||
+				!oDatos.proyecto ||
+				!oDatos.requerimiento)) {
+
+				MessageBox.error(
+					"Debes seleccionar cliente, proyecto y requerimiento."
+				);
+				return;
+			}
+
+			const oOData = this.getOwnerComponent()
+				.getModel("actividadesOData");
+
+			if (!oOData) {
+				MessageBox.error(
+					"No se encontró el modelo OData de SAP."
+				);
+				return;
+			}
+
+			let oBinding;
+
+			try {
+
+				this.oDialogoEdicion.setBusy(true);
+
+				// Buscar la actividad por su UUID real.
+				oBinding = oOData.bindList(
+					"/RegistrosActividad",
+					undefined,
+					undefined,
+					undefined,
+					{
+						$$groupId: "$direct",
+						$$updateGroupId: "$direct",
+						$filter: "RegistroUuid eq " + sRegistroUuid
+					}
+				);
+
+				const aContextos =
+					await oBinding.requestContexts(0, 2);
+
+				if (aContextos.length !== 1) {
+					throw new Error(
+						"No se encontró una actividad única en SAP."
+					);
+				}
+
+				// Contexto OData real.
+				const oContextoSAP = aContextos[0];
+
+				const oCambios = {
+					Descripcion: sDescripcion,
+					Horas: nHoras.toFixed(2),
+					ClientUuid: bCapacitacion ? null : oDatos.cliente,
+					ProjectUuid: bCapacitacion ? null : oDatos.proyecto,
+					ReqUuid: bCapacitacion ? null : oDatos.requerimiento
+				};
+
+				// Enviar solo los campos cuyo valor cambió.
+				const oOriginal = await oContextoSAP.requestObject();
+
+				for (const [sPropiedad, vValor] of Object.entries(oCambios)) {
+
+					if (String(oOriginal[sPropiedad] ?? "") ===
+						String(vValor ?? "")) {
+						continue;
+					}
+
+					await oContextoSAP.setProperty(
+						sPropiedad,
+						vValor
+					);
+				}
+
+				console.log(
+					"Actividad actualizada en SAP:",
+					sRegistroUuid
+				);
+
+				this.onCerrarDialogoEdicion();
+
+				await this.cargarActividades();
+
+				this.getOwnerComponent()
+					.getEventBus()
+					.publish("actividades", "actualizadas", {
+						fecha: oDatos.fechaISO
+					});
+
+				MessageToast.show(
+					"Actividad actualizada correctamente en SAP."
+				);
+
+			} catch (oError) {
+
+				console.error(
+					"Error al actualizar actividad:",
+					oError
+				);
+
+				MessageBox.error(
+					"No fue posible actualizar la actividad.\n\n" +
+					(oError.message || "Error desconocido.")
+				);
+
+			} finally {
+
+				if (this.oDialogoEdicion) {
+					this.oDialogoEdicion.setBusy(false);
+				}
+
+				if (oBinding) {
+					oBinding.destroy();
+				}
+
+			}
+
+		},
+
+
 
 		onCerrarDialogoEdicion: function () {
 			if (this.oDialogoEdicion) {
