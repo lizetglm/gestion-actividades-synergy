@@ -78,7 +78,9 @@
                                 </columns>
 
                                 <items>
-                                    <ColumnListItem type="Navigation" press=".onSelectProyecto"
+                                    <ColumnListItem 
+                                        type="{= ${Activo} === 'No' ? 'Inactive' : 'Navigation' }"
+                                        press=".onSelectProyecto"
                                         highlight="{= ${Activo} === 'Yes' ? 'Success' : 'Error' }"
                                     >
                                         <customData>

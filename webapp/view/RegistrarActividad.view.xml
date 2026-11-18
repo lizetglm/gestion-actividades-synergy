@@ -64,14 +64,13 @@
 
                                     <Label
                                         text="{i18n>customer}"
-                                        required="{= !${uiPantalla>/esCapacitacion} }" />
+                                        required="true" />
 
                                     <Select
                                         id="clienteSelect"
                                         width="100%"
                                         forceSelection="false"
                                         selectedKey="{uiPantalla>/cliente}"
-                                        enabled="{= !${uiPantalla>/esCapacitacion} }"
                                         change=".onClienteChange"
                                         items="{catalogos>/clientes}">
 

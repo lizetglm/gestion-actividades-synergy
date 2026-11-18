@@ -384,7 +384,8 @@ sap.ui.define([
 
 			const aProyectos = (this.aProyectosSAP || []).filter(
 				oProyecto =>
-					oProyecto.clienteUuid === sClienteUuid
+					oProyecto.clienteUuid === sClienteUuid &&
+					oProyecto.activo === true
 			);
 
 			console.log("CLIENTE SELECCIONADO:", sClienteUuid);
@@ -431,9 +432,10 @@ sap.ui.define([
 					o => o.uuid === oActividad.ReqUuid
 				);
 
+				const sNombreCliente = oCliente ? oCliente.nombre : oActividad.ClientUuid;
 				oActividad.cliente = oActividad.esCapacitacion
-					? "Capacitación interna"
-					: (oCliente ? oCliente.nombre : oActividad.ClientUuid);
+					? sNombreCliente + " (Capacitación interna)"
+					: sNombreCliente;
 
 				oActividad.requerimiento = oActividad.esCapacitacion
 					? "No aplica"
@@ -490,9 +492,7 @@ sap.ui.define([
 					esCapacitacion: oActividad.EsCapacitacion,
 					fechaISO: oActividad.Fecha,
 					fecha: this.formatearFecha(oActividad.Fecha),
-					cliente: oActividad.EsCapacitacion
-						? "Capacitación interna"
-						: oActividad.ClientUuid,
+					cliente: oActividad.ClientUuid,
 					requerimiento: oActividad.ReqUuid,
 					descripcion: oActividad.Descripcion,
 					horas: Number(oActividad.Horas)
@@ -529,6 +529,9 @@ sap.ui.define([
 			}
 
 			let oContexto;
+
+			// Limpiar mensajes de intentos anteriores para mostrar solo los de este guardado
+			sap.ui.getCore().getMessageManager().removeAllMessages();
 
 			try {
 
@@ -626,7 +629,7 @@ sap.ui.define([
 				if (
 					sMensajeSAP &&
 					sMensajeSAP.toLowerCase()
-						.includes("periodo mensual") &&
+						.includes("periodo") &&
 					sMensajeSAP.toLowerCase()
 						.includes("cerrado")
 				) {
@@ -694,21 +697,23 @@ sap.ui.define([
 			const aMensajes =
 				oMessageManager.getMessageModel().getData() || [];
 
-			const oMensajePeriodo = aMensajes.find(oMensaje => {
+			// Solo errores con texto, sin repetir (RAP puede mandar el mismo mensaje varias veces)
+			const aTextos = [...new Set(
+				aMensajes
+					.filter(oMensaje => oMensaje.type === "Error" && oMensaje.message)
+					.map(oMensaje => oMensaje.message)
+			)];
 
-				const sTexto =
-					String(oMensaje.message || "").toLowerCase();
+			const sMensajePeriodo = aTextos.find(sTexto =>
+				sTexto.toLowerCase().includes("periodo") &&
+				sTexto.toLowerCase().includes("cerrado")
+			);
 
-				return sTexto.includes("periodo mensual") &&
-					sTexto.includes("cerrado");
-
-			});
-
-			if (oMensajePeriodo) {
-				return oMensajePeriodo.message;
+			if (sMensajePeriodo) {
+				return sMensajePeriodo;
 			}
 
-			return null;
+			return aTextos.length ? aTextos.join("\n") : null;
 		},
 
 
@@ -789,7 +794,7 @@ sap.ui.define([
 			let sDescripcion = (formData.descripcion || "").trim();
 			let sHoras = parseFloat(formData.horasInvertidas);
 
-			if (!formData.esCapacitacion && sCliente === "") {
+			if (sCliente === "") {
 				MessageBox.error(
 					"Recuerda seleccionar el contexto del trabajo (Cliente).",
 					{
@@ -965,9 +970,7 @@ sap.ui.define([
 			const oNuevaActividad = {
 				ConsultorUuid: this.consultorUuid,
 
-				ClientUuid: formData.esCapacitacion
-					? null
-					: sCliente,
+				ClientUuid: sCliente,
 
 				ProjectUuid: formData.esCapacitacion
 					? null
