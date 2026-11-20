@@ -317,7 +317,8 @@ sap.ui.define([
 
 				this.aClientesSAP = aClientes.map(oCliente => ({
 					uuid: oCliente.ClientUuid,
-					nombre: oCliente.Nombre
+					nombre: oCliente.Nombre,
+					activo: oCliente.Activo
 				}));
 
 				this.aProyectosSAP = aProyectos.map(oProyecto => ({
@@ -340,7 +341,7 @@ sap.ui.define([
 
 				oCatalogos.setProperty(
 					"/clientes",
-					this.aClientesSAP
+					this.aClientesSAP.filter(oCliente => oCliente.activo === true)
 				);
 
 				console.log(

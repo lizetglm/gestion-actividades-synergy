@@ -15,13 +15,22 @@
                 labelSpanXL="4" labelSpanL="4" labelSpanM="4" labelSpanS="12">
                 <form:content>
                     <Label text="Nombre del Cliente" required="true" />
-                    <Input value="{Nombre}" placeholder="Ej. Omega Logistics" id="inpNombre" />
+                    <Input value="{Nombre}" 
+                        placeholder="Ej. Omega Logistics" 
+                        id="inpNombre" 
+                        maxLength="60"/>
                     
                     <Label text="Teléfono" required="true" />
-                    <Input value="{Telefono}" placeholder="Ej. 4111234567" id="inpTelefono" />
+                    <Input value="{Telefono}" 
+                        placeholder="Ej. 4111234567" 
+                        id="inpTelefono" 
+                        maxLength="10"/>
 
                     <Label text="Correo" required="true" />
-                    <Input value="{Correo}" placeholder="correo@empresa.com" id="inpCorreo" />
+                    <Input value="{Correo}"
+                        placeholder="correo@empresa.com" 
+                        id="inpCorreo" 
+                        maxLength="50"/>
                     
                     <Label text="Estatus (Activo)" />
                     <Switch 

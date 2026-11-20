@@ -14,16 +14,28 @@
                 labelSpanXL="4" labelSpanL="4" labelSpanM="4" labelSpanS="12">
                 <form:content>
                     <Label text="Nombre del Proyecto" required="true" />
-                    <Input value="{Nombre}" placeholder="Ej. Implementación SAP BTP" id="inpNombre"/>
+                    <Input value="{Nombre}" 
+                        placeholder="Ej. Implementación SAP BTP" 
+                        id="inpNombre" 
+                        maxLength="50"/>
                     
                     <Label text="Descripción" required="true" />
-                    <TextArea value="{Descripcion}" placeholder="Detalles del proyecto..." rows="4" id="inpDescripcion"/>
+                    <TextArea value="{Descripcion}" 
+                        placeholder="Detalles del proyecto..." 
+                        rows="4" id="inpDescripcion"
+                        maxLength="70" showExceededText="true" />
 
                     <Label text="Fecha Inicio" required="true" />
-                    <DatePicker value="{FechaInicio}" displayFormat="yyyy-MM-dd" valueFormat="yyyy-MM-dd" id="inpFechaInicio"/>
+                    <DatePicker value="{FechaInicio}" 
+                        displayFormat="yyyy-MM-dd" 
+                        valueFormat="yyyy-MM-dd" 
+                        id="inpFechaInicio"/>
                     
                     <Label text="Fecha Fin" required="true" />
-                    <DatePicker value="{FechaFin}" displayFormat="yyyy-MM-dd" valueFormat="yyyy-MM-dd" id="inpFechaFin"/>
+                    <DatePicker value="{FechaFin}" 
+                        displayFormat="yyyy-MM-dd" 
+                        valueFormat="yyyy-MM-dd" 
+                        id="inpFechaFin"/>
                 </form:content>
             </form:SimpleForm>
         </content>

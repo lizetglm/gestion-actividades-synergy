@@ -15,7 +15,12 @@
                 labelSpanXL="4" labelSpanL="4" labelSpanM="4" labelSpanS="12">
                 <form:content>
                     <Label text="Descripción del Requerimiento" required="true" />
-                    <TextArea value="{Descripcion}" placeholder="Detalles del requerimiento..." rows="4" id="inpDescReq" />
+                    <TextArea value="{Descripcion}" 
+                        placeholder="Detalles del requerimiento..." 
+                        rows="4" 
+                        id="inpDescReq" 
+                        maxLength="255" 
+                        showExceededText="true"/>
                 </form:content>
             </form:SimpleForm>
         </content>
