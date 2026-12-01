@@ -483,24 +483,39 @@ sap.ui.define([
                     let sEstadoColor = "None";
 
                     if (oReporte) {
-
                         switch (oReporte.Estado) {
-
-                            case "BORRADOR":
-                            case "P":
+                            case "B":
                                 sEstadoTexto = "Borrador";
                                 sEstadoColor = "Information";
                                 break;
 
                             case "G":
-                                sEstadoTexto =
-                                    "Generado, pendiente de firma";
+                                sEstadoTexto = "Generado, pendiente de firma";
                                 sEstadoColor = "Warning";
                                 break;
 
+                            case "F":
+                                sEstadoTexto = "Firmado";
+                                sEstadoColor = "Success";
+                                break;
+
+                            case "E":
+                                sEstadoTexto = "Enviado a RR. HH.";
+                                sEstadoColor = "Success";
+                                break;
+
+                            case "A":
+                                sEstadoTexto = "Aprobado";
+                                sEstadoColor = "Success";
+                                break;
+
+                            case "R":
+                                sEstadoTexto = "Rechazado";
+                                sEstadoColor = "Error";
+                                break;
+
                             default:
-                                sEstadoTexto =
-                                    oReporte.Estado || "Sin estado";
+                                sEstadoTexto = oReporte.Estado || "Sin estado";
                                 sEstadoColor = "None";
                         }
                     }
