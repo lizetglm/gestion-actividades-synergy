@@ -6,281 +6,254 @@
     xmlns:core="sap.ui.core"
     displayBlock="true"
     height="100%"
-    xmlns:layout="sap.ui.layout"
-    busyIndicatorDelay="0"
-    xmlns:f="sap.f"
-    xmlns:mc="sap.suite.ui.microchart"
->
-    <Page id="pageConfig"  showHeader="false" class="sapUiResponsiveContentPadding">
-        <VBox class="sapUiSmallMargin gapBody">
+    busyIndicatorDelay="0">
+
+    <Page id="pageConfig" showHeader="false" class="sapUiResponsiveContentPadding">
+        <VBox id="vboxEncabezadoConfig" class="sapUiSmallMargin gapBody">
             <Breadcrumbs id="breadConfig" currentLocationText="{i18n>appAdmin4}">
                 <Link id="linkConfig" text="{i18n>tituloGrupo1}" press=".onBack" />
             </Breadcrumbs>
 
             <Title
+                id="tituloConfig"
                 level="H4"
                 titleStyle="H4"
-                text="Ajustes y Configuración del Sistema"
+                text="Ajustes y configuración del sistema"
                 wrapping="true"
                 wrappingType="Hyphenated" />
         </VBox>
 
         <content>
-            <VBox class="sapUiSmallMargin gapBody">
-                <HBox id="masasore" wrap="Wrap" alignItems="Start" class="settingsColumns">
-                
-                    <!-- PANELES DEL LADO IZQUIERDO -->
-                    <VBox id="moresada" class="settingsColumn">
+            <VBox id="vboxContenidoConfig" class="sapUiSmallMargin gapBody">
+                <HBox id="hboxColumnasConfig" wrap="Wrap" alignItems="Start" class="settingsColumns">
+
+                    <!--COLUMNA IZQUIERDA ===================== -->
+                    <VBox id="columnaIzqConfig" class="settingsColumn">
+
                         <!-- HORAS DE TRABAJO -->
-                        <Panel id="morsade"
-                            headerText="Work Hours Configuration"
+                        <Panel id="panelHorasConfig"
+                            headerText="Horas de trabajo"
                             expandable="false"
-                            class="settingsPanel" >
+                            class="settingsPanel">
                             <content>
-                                <VBox id="madore" class="panelFields">
-                                    <Label id="mwqwore"
-                                        text="Daily Hour Limit"
+                                <VBox id="vboxHorasConfig" class="panelFields">
+                                    <Label id="lblDailyHourLimit"
+                                        text="Límite de horas diarias (1 a 24)"
                                         labelFor="dailyHourLimit"/>
-                                    <HBox id="moradsfe" alignItems="Center" class="unitField">
-                                        <Input
-                                            id="dailyHourLimit"
+                                    <HBox id="hboxDailyHourLimit" alignItems="Center" class="unitField">
+                                        <Input id="dailyHourLimit"
                                             value="{settings>/dailyHourLimit}"
                                             type="Number"
                                             width="100%"
                                             class="fieldInput"/>
-                                        <Text id="modawsre" text="hrs" class="unitText"/>
+                                        <Text id="unDailyHourLimit" text="h" class="unitText"/>
                                     </HBox>
 
-                                    <Label id="morasdfae"
-                                        text="Weekly Overtime Threshold"
+                                    <Label id="lblWeeklyOvertime"
+                                        text="Umbral de horas semanales (1 a 168)"
                                         labelFor="weeklyOvertime"/>
-                                    <HBox id="morewqe" alignItems="Center" class="unitField">
-                                        <Input
-                                            id="weeklyOvertime"
+                                    <HBox id="hboxWeeklyOvertime" alignItems="Center" class="unitField">
+                                        <Input id="weeklyOvertime"
                                             value="{settings>/weeklyOvertime}"
                                             type="Number"
                                             width="100%"
                                             class="fieldInput"/>
-                                        <Text id="movfgre" text="hrs" class="unitText"/>
+                                        <Text id="unWeeklyOvertime" text="h" class="unitText"/>
                                     </HBox>
 
-                                    <Label id="moreddd"
-                                        text="Submission Threshold"
+                                    <Label id="lblSubmissionThreshold"
+                                        text="Umbral de registro de horas (0 a 744)"
                                         labelFor="submissionThreshold"/>
-                                    <HBox id="morasdase" alignItems="Center" class="unitField">
-                                        <Input
-                                            id="submissionThreshold"
+                                    <HBox id="hboxSubmissionThreshold" alignItems="Center" class="unitField">
+                                        <Input id="submissionThreshold"
                                             value="{settings>/submissionThreshold}"
                                             type="Number"
                                             width="100%"
                                             class="fieldInput"/>
-                                        <Text id="moreasl-kjmas" text="hours" class="unitText"/>
+                                        <Text id="unSubmissionThreshold" text="h" class="unitText"/>
                                     </HBox>
-
                                 </VBox>
                             </content>
                         </Panel>
+
                         <!-- ALERTAS Y NOTIFICACIONES -->
-                        <Panel id="mfsdore"
-                            headerText="Alerts &amp; Notifications"
+                        <Panel id="panelAlertasConfig"
+                            headerText="Alertas y notificaciones"
                             expandable="false"
                             class="settingsPanel alertsPanel">
                             <content>
-                                <VBox id="morfse" class="notificationFields">
-
-                                    <HBox id="morasdaswe"
-                                        alignItems="Center"
-                                        justifyContent="SpaceBetween"
-                                        class="notificationRow">
-                                        <Label id="mofsdre" text="Email Notifications"/>
-                                        <Switch id="mosdre"
+                                <VBox id="vboxAlertasConfig" class="notificationFields">
+                                    <HBox id="hboxEmailNotif" alignItems="Center"
+                                        justifyContent="SpaceBetween" class="notificationRow">
+                                        <Label id="lblEmailNotif" text="Notificaciones por correo"/>
+                                        <Switch id="swEmailNotif"
                                             state="{settings>/emailNotifications}"
-                                            customTextOn="On"
-                                            customTextOff="Off"
-                                            type="Default"/>
+                                            customTextOn="Sí" customTextOff="No"/>
                                     </HBox>
 
-                                    <HBox id="morqwqe"
-                                        alignItems="Center"
-                                        justifyContent="SpaceBetween"
-                                        class="notificationRow">
-                                        <Label id="morwqeqe" text="Direct Manager Escalations"/>
-                                        <Switch id="m22ore"
+                                    <HBox id="hboxEscalamiento" alignItems="Center"
+                                        justifyContent="SpaceBetween" class="notificationRow">
+                                        <Label id="lblEscalamiento" text="Escalar al responsable directo"/>
+                                        <Switch id="swEscalamiento"
                                             state="{settings>/managerEscalations}"
-                                            customTextOn="On"
-                                            customTextOff="Off"
-                                            type="Default"/>
+                                            customTextOn="Sí" customTextOff="No"/>
                                     </HBox>
 
-                                    <HBox id="morrrre"
-                                        alignItems="Center"
-                                        justifyContent="SpaceBetween"
-                                        class="notificationRow">
-                                        <Label id="morfffe" text="Weekly Summary Reports"/>
-                                        <Switch id="mor22e"
+                                    <HBox id="hboxReportesSemanales" alignItems="Center"
+                                        justifyContent="SpaceBetween" class="notificationRow">
+                                        <Label id="lblReportesSemanales" text="Resumen semanal"/>
+                                        <Switch id="swReportesSemanales"
                                             state="{settings>/weeklyReports}"
-                                            customTextOn="On"
-                                            customTextOff="Off"
-                                            type="Default"/>
+                                            customTextOn="Sí" customTextOff="No"/>
                                     </HBox>
-
                                 </VBox>
                             </content>
                         </Panel>
+
                         <!-- POLÍTICAS DE REGISTRO -->
-                        <Panel
-                            id="panelPoliticasConfig"
+                        <Panel id="panelPoliticasConfig"
                             headerText="Políticas de registro"
                             expandable="false"
                             class="settingsPanel">
                             <content>
-                                <VBox class="panelFields">
-                                    <Label
-                                        text="Política de días pendientes"
+                                <VBox id="vboxPoliticasConfig" class="panelFields">
+                                    <Label id="lblPendingDaysPolicy"
+                                        text="Días sin registrar al cierre"
                                         labelFor="pendingDaysPolicy"/>
-                                    <Select
-                                        id="pendingDaysPolicy"
+                                    <Select id="pendingDaysPolicy"
                                         selectedKey="{settings>/pendingDaysPolicy}"
+                                        forceSelection="false"
                                         width="100%">
-
-                                        <core:Item
-                                            key="BLOQUEAR"
-                                            text="Bloquear registros"/>
-
-                                        <core:Item
-                                            key="ADVERTIR"
-                                            text="Mostrar advertencia"/>
+                                        <core:Item id="itmPolBloquear" key="BLOQUEAR" text="Bloquear el cierre"/>
+                                        <core:Item id="itmPolAdvertir" key="ADVERTIR" text="Marcar como pendiente y generar con advertencia"/>
                                     </Select>
                                 </VBox>
                             </content>
                         </Panel>
-                        <!-- CONFIGURACIÓN DE REPORTES PDF -->
-                        <Panel
-                            id="panelPdfConfig"
-                            headerText="Configuración de reportes PDF"
+
+                        <!-- REPORTES PDF -->
+                        <Panel id="panelPdfConfig"
+                            headerText="Reporte mensual PDF"
                             expandable="false"
                             class="settingsPanel">
                             <content>
-                                <VBox class="panelFields">
-
-                                    <HBox
-                                        alignItems="Center"
-                                        justifyContent="SpaceBetween"
-                                        class="notificationRow">
-                                        <Label text="Generación automática de PDF"/>
-                                        <Switch state="{settings>/automaticPdf}"/>
+                                <VBox id="vboxPdfConfig" class="panelFields">
+                                    <HBox id="hboxPdfAuto" alignItems="Center"
+                                        justifyContent="SpaceBetween" class="notificationRow">
+                                        <Label id="lblPdfAuto" text="Generación automática de PDF"/>
+                                        <Switch id="swPdfAuto" state="{settings>/automaticPdf}"
+                                            customTextOn="Sí" customTextOff="No"/>
                                     </HBox>
 
-                                    <HBox
-                                        alignItems="Center"
-                                        justifyContent="SpaceBetween"
-                                        class="notificationRow">
-                                        <Label text="Permitir regeneración de reportes"/>
-                                        <Switch state="{settings>/allowRegeneration}" />
+                                    <HBox id="hboxRegeneracion" alignItems="Center"
+                                        justifyContent="SpaceBetween" class="notificationRow">
+                                        <Label id="lblRegeneracion" text="Permitir regenerar reportes"/>
+                                        <Switch id="swRegeneracion" state="{settings>/allowRegeneration}"
+                                            customTextOn="Sí" customTextOff="No"/>
                                     </HBox>
 
-                                    <Label text="Plantilla del reporte PDF"/>
-                                    <Input
+                                    <Label id="lblPdfTemplate" text="Plantilla del reporte PDF" labelFor="pdfTemplate"/>
+                                    <Input id="pdfTemplate"
                                         value="{settings>/pdfTemplate}"
                                         maxLength="55"
                                         width="100%"
                                         class="fieldInput"/>
 
-                                    <Label text="Método de firma"/>
-                                    <Input
-                                        value="{settings>/signatureMethod}"
-                                        maxLength="55"
-                                        width="100%"
-                                        class="fieldInput"/>
+                                    <Label id="lblSignatureMethod" text="Método de firma electrónica" labelFor="signatureMethod"/>
+                                    <Select id="signatureMethod"
+                                        selectedKey="{settings>/signatureMethod}"
+                                        forceSelection="false"
+                                        width="100%">
+                                        <core:Item id="itmFirmaSimple" key="SIMPLE" text="Firma simple en la aplicación"/>
+                                        <core:Item id="itmFirmaOtp" key="OTP" text="Código de un solo uso (OTP)"/>
+                                        <core:Item id="itmFirmaCert" key="CERTIFICADO" text="Certificado digital"/>
+                                    </Select>
                                 </VBox>
                             </content>
                         </Panel>
                     </VBox>
 
-                    <!-- PANELES DEL LADO DERECHO -->
-                    <VBox id="morepp" class="settingsColumn">
-                        <!-- PROGRAMACIÓN Y PERÍODOS DE GRACIA -->
-                        <Panel id="morffe"
-                            headerText="Scheduling &amp; Grace Periods"
+                    <!-- COLUMNA DERECHA ===================== -->
+                    <VBox id="columnaDerConfig" class="settingsColumn">
+
+                        <!-- CIERRE Y PLAZOS -->
+                        <Panel id="panelCierreConfig"
+                            headerText="Cierre y plazos"
                             expandable="false"
                             class="settingsPanel">
                             <content>
-                                <VBox id="morep1p1" class="panelFields">
-                                    <Label id="m121ore"
-                                        text="Closing Day"
+                                <VBox id="vboxCierreConfig" class="panelFields">
+                                    <Label id="lblClosingDay"
+                                        text="Día de cierre del periodo (1 a 28)"
                                         labelFor="closingDay"/>
-                                    <Input
-                                        id="closingDay"
+                                    <Input id="closingDay"
                                         value="{settings>/closingDay}"
                                         type="Number"
                                         width="100%"
-                                        placeholder="Día del mes (1-31)"
+                                        placeholder="Día del mes (1 a 28)"
                                         class="fieldInput"/>
 
-                                    <Label id="lwo"
-                                        text="Submission Deadline Grace Period"
+                                    <Label id="lblGracePeriod"
+                                        text="Plazo de edición posterior al cierre (0 a 30)"
                                         labelFor="gracePeriod"/>
-                                    <HBox id="lwo1" alignItems="Center" class="unitField">
-                                        <Input
-                                            id="gracePeriod"
+                                    <HBox id="hboxGracePeriod" alignItems="Center" class="unitField">
+                                        <Input id="gracePeriod"
                                             value="{settings>/gracePeriod}"
                                             type="Number"
                                             width="100%"
                                             class="fieldInput"/>
-                                        <Text id="lw3o" text="days" class="unitText"/>
+                                        <Text id="unGracePeriod" text="días" class="unitText"/>
                                     </HBox>
 
-                                    <Label id="lw1o"
-                                        text="Approval Turnaround Limit"
+                                    <Label id="lblApprovalLimit"
+                                        text="Plazo de aprobación (1 a 30)"
                                         labelFor="approvalLimit"/>
-                                    <HBox id="lw11o" alignItems="Center" class="approvalField">
-                                        <Input
-                                            id="approvalLimit"
+                                    <HBox id="hboxApprovalLimit" alignItems="Center" class="approvalField">
+                                        <Input id="approvalLimit"
                                             value="{settings>/approvalLimit}"
                                             type="Number"
                                             width="100%"
                                             class="fieldInput"/>
-                                        <Text id="lwwwwo" text="days" class="unitText"/>
+                                        <Text id="unApprovalLimit" text="días" class="unitText"/>
                                     </HBox>
                                 </VBox>
                             </content>
                         </Panel>
-                        <!-- PROGRAMACIÓN DE NOTIFICACIONES -->
-                        <Panel
-                            id="panelNotificacionesConfig"
-                            headerText="Programación de notificaciones"
+
+                        <!-- RECORDATORIOS -->
+                        <Panel id="panelNotificacionesConfig"
+                            headerText="Recordatorios"
                             expandable="false"
                             class="settingsPanel">
                             <content>
-                                <VBox class="panelFields">
-                                    <Label
-                                        text="Frecuencia de recordatorios"
+                                <VBox id="vboxNotificacionesConfig" class="panelFields">
+                                    <Label id="lblReminderFrequency"
+                                        text="Frecuencia de recordatorios (cada 1 a 30 días)"
                                         labelFor="reminderFrequency"/>
-                                    <HBox alignItems="Center" class="unitField">
-                                        <Input
-                                            id="reminderFrequency"
+                                    <HBox id="hboxReminderFrequency" alignItems="Center" class="unitField">
+                                        <Input id="reminderFrequency"
                                             value="{settings>/reminderFrequency}"
                                             type="Number"
                                             width="100%"
                                             class="fieldInput"/>
-                                        <Text text="días" class="unitText"/>
+                                        <Text id="unReminderFrequency" text="días" class="unitText"/>
                                     </HBox>
 
-                                    <Label
+                                    <Label id="lblNotificationChannel"
                                         text="Canal de notificación"
                                         labelFor="notificationChannel"/>
-                                    <Input
-                                        id="notificationChannel"
-                                        value="{settings>/notificationChannel}"
-                                        maxLength="55"
-                                        width="100%"
-                                        class="fieldInput"/>
-
+                                    <Select id="notificationChannel"
+                                        selectedKey="{settings>/notificationChannel}"
+                                        forceSelection="false"
+                                        width="100%">
+                                        <core:Item id="itmCanalEmail" key="EMAIL" text="Correo electrónico"/>
+                                        <core:Item id="itmCanalFiori" key="FIORI" text="Notificación Fiori"/>
+                                        <core:Item id="itmCanalAmbos" key="AMBOS" text="Correo y Fiori"/>
+                                    </Select>
                                 </VBox>
                             </content>
                         </Panel>
                     </VBox>
-
                 </HBox>
             </VBox>
         </content>
@@ -288,34 +261,26 @@
         <footer>
             <OverflowToolbar id="footerConfigToolbar">
                 <ToolbarSpacer id="spacerConfig"/>
-
-                <Text
-                    id="footerConfig"
+                <Text id="footerConfig"
                     class="textAcciones"
-                    text="Selecciona el proceso que deseas realizar."/>
-    
-                <Button
-                    id="btnRecordatorioMasivo"
+                    text="Los cambios se aplican a partir del siguiente ciclo."/>
+                <Button id="btnGuardarConfig"
                     text="Guardar"
                     type="Emphasized"
                     press=".onSave"
                     tooltip="Guardar configuración en SAP"
                     class="sapUiTinyMarginEnd"/>
-                <Button
-                    id="botonCancelarConfig"
+                <Button id="btnCancelarConfig"
                     text="Cancelar"
                     class="btnCancelar"
                     type="Reject"
                     press=".onCancel"/>
-                <Button
-                    id="btnConsolidarReportes"
-                    text="Reiniciar"
+                <Button id="btnReiniciarConfig"
+                    text="Valores sugeridos"
                     press=".onReset"
-                    tooltip="Restaurar valores predeterminados"
+                    tooltip="Cargar los valores sugeridos en la especificación"
                     class="sapUiTinyMarginEnd btnGuardar"/>
             </OverflowToolbar>
         </footer>
-    
     </Page>
 </mvc:View>
-

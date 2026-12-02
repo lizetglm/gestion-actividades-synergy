@@ -44,23 +44,42 @@ sap.ui.define([
         "reminderFrequency"
     ];
 
+    // Valores sugeridos en la especificación funcional (Tabla 8)
     const PREDETERMINADOS = {
         dailyHourLimit: 8,
         weeklyOvertime: 40,
         submissionThreshold: 24,
-        closingDay: "05",
-        gracePeriod: 3,
+        closingDay: "28",
+        gracePeriod: 5,
         approvalLimit: 5,
         emailNotifications: true,
         managerEscalations: true,
         weeklyReports: false,
-        pendingDaysPolicy: "BLOQUEAR",
+        pendingDaysPolicy: "ADVERTIR",
         automaticPdf: true,
         allowRegeneration: false,
         pdfTemplate: "DEFAULT",
         signatureMethod: "SIMPLE",
-        reminderFrequency: 3,
-        notificationChannel: "EMAIL"
+        reminderFrequency: 7,
+        notificationChannel: "AMBOS"
+    };
+
+    // Rangos válidos (deben coincidir o ser más estrictos que el backend)
+    const RANGOS = {
+        dailyHourLimit:      { etiqueta: "Límite de horas diarias",              min: 1, max: 24,  entero: false },
+        weeklyOvertime:      { etiqueta: "Umbral de horas semanales",            min: 1, max: 168, entero: false },
+        submissionThreshold: { etiqueta: "Umbral de registro de horas",          min: 0, max: 744, entero: true },
+        closingDay:          { etiqueta: "Día de cierre del periodo",            min: 1, max: 28,  entero: true },
+        gracePeriod:         { etiqueta: "Plazo de edición posterior al cierre", min: 0, max: 30,  entero: true },
+        approvalLimit:       { etiqueta: "Plazo de aprobación",                  min: 1, max: 30,  entero: true },
+        reminderFrequency:   { etiqueta: "Frecuencia de recordatorios",          min: 1, max: 30,  entero: true }
+    };
+
+    // Opciones permitidas en los Select
+    const OPCIONES = {
+        pendingDaysPolicy:   { etiqueta: "Días sin registrar al cierre", valores: ["BLOQUEAR", "ADVERTIR"] },
+        notificationChannel: { etiqueta: "Canal de notificación",        valores: ["EMAIL", "FIORI", "AMBOS"] },
+        signatureMethod:     { etiqueta: "Método de firma electrónica",  valores: ["SIMPLE", "OTP", "CERTIFICADO"] }
     };
 
     return Controller.extend(
@@ -175,6 +194,7 @@ sap.ui.define([
                     JSON.parse(JSON.stringify(oSettings));
 
                 oView.getModel("settings").setData(oSettings);
+                this._limpiarEstados();
 
                 this._cargado = true;
 
@@ -196,70 +216,79 @@ sap.ui.define([
             }
         },
 
+        _limpiarEstados: function () {
+            Object.keys(RANGOS)
+                .concat(Object.keys(OPCIONES), ["pdfTemplate"])
+                .forEach(sId => {
+                    const oControl = this.byId(sId);
+                    if (oControl) {
+                        oControl.setValueState("None");
+                        oControl.setValueStateText("");
+                    }
+                });
+        },
+
         _validar: function (oDatos) {
-            NUMERICOS.forEach(sCampo => {
+            const aErrores = [];
+
+            const marcar = (sId, sMensaje) => {
+                const oControl = this.byId(sId);
+                if (oControl) {
+                    oControl.setValueState("Error");
+                    oControl.setValueStateText(sMensaje);
+                }
+                aErrores.push(sMensaje);
+            };
+
+            this._limpiarEstados();
+
+            // Campos numéricos con rango
+            Object.keys(RANGOS).forEach(sCampo => {
+                const oRango = RANGOS[sCampo];
                 const vValor = oDatos[sCampo];
                 const nValor = Number(vValor);
 
-                if (
-                    vValor === "" ||
-                    vValor === null ||
-                    vValor === undefined ||
+                const bVacio =
+                    vValor === "" || vValor === null || vValor === undefined;
+
+                const bInvalido =
+                    bVacio ||
                     !Number.isFinite(nValor) ||
-                    !Number.isInteger(nValor) ||
-                    nValor < 0
-                ) {
-                    throw new Error(
-                        "Valor numérico inválido: " + sCampo
+                    nValor < oRango.min ||
+                    nValor > oRango.max ||
+                    (oRango.entero && !Number.isInteger(nValor));
+
+                if (bInvalido) {
+                    marcar(
+                        sCampo,
+                        oRango.etiqueta + ": debe ser un " +
+                        (oRango.entero ? "número entero" : "número") +
+                        " entre " + oRango.min + " y " + oRango.max + "."
                     );
                 }
             });
 
-            const nDia = Number(oDatos.closingDay);
-
-            if (nDia < 1 || nDia > 31) {
-                throw new Error(
-                    "El día de cierre debe estar entre 1 y 31."
-                );
-            }
-
-            if (Number(oDatos.approvalLimit) < 1) {
-                throw new Error(
-                    "El plazo de aprobación debe ser mayor que cero."
-                );
-            }
-
-            if (Number(oDatos.reminderFrequency) < 1) {
-                throw new Error(
-                    "La frecuencia de recordatorios debe ser mayor que cero."
-                );
-            }
-
-            if (
-                !["BLOQUEAR", "ADVERTIR"].includes(
-                    oDatos.pendingDaysPolicy
-                )
-            ) {
-                throw new Error(
-                    "Política de días pendientes inválida."
-                );
-            }
-
-            [
-                "pdfTemplate",
-                "signatureMethod",
-                "notificationChannel"
-            ].forEach(sCampo => {
-                if (
-                    !String(oDatos[sCampo] || "").trim()
-                ) {
-                    throw new Error(
-                        "El campo " + sCampo + " es obligatorio."
+            // Listas de opciones
+            Object.keys(OPCIONES).forEach(sCampo => {
+                const oOpcion = OPCIONES[sCampo];
+                if (!oOpcion.valores.includes(oDatos[sCampo])) {
+                    marcar(
+                        sCampo,
+                        oOpcion.etiqueta + ": selecciona una opción de la lista."
                     );
                 }
             });
+
+            // Texto obligatorio
+            if (!String(oDatos.pdfTemplate || "").trim()) {
+                marcar(
+                    "pdfTemplate",
+                    "Plantilla del reporte PDF: es obligatoria."
+                );
+            }
+
+            return aErrores;
         },
-
 
         onSave: async function () {
 
@@ -273,10 +302,13 @@ sap.ui.define([
             const oOData = this._obtenerOData();
             const sGrupo = "configCambios";
 
-            try {
-                this._validar(oDatos);
-            } catch (oError) {
-                MessageBox.warning(oError.message);
+            // Validar los datos antes de guardar
+            const aErrores = this._validar(oDatos);
+            if (aErrores.length > 0) {
+                MessageBox.warning(
+                    "Corrige los siguientes valores:\n\n• " +
+                    aErrores.join("\n• ")
+                );
                 return;
             }
 
@@ -423,6 +455,7 @@ sap.ui.define([
                 JSON.parse(JSON.stringify(this._savedSettings))
             );
 
+            this._limpiarEstados();
             MessageToast.show("Cambios descartados.");
         },
 
@@ -435,8 +468,9 @@ sap.ui.define([
                 JSON.parse(JSON.stringify(this._defaultSettings))
             );
 
+            this._limpiarEstados();
             MessageToast.show(
-                "Valores predeterminados cargados. " +
+                "Valores sugeridos cargados. " +
                 "Presiona Guardar para aplicarlos."
             );
         },
