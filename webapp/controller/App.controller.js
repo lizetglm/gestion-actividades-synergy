@@ -19,6 +19,11 @@ sap.ui.define(
                 // Escuchar cada cambio de ruta en la aplicación
                 this.getOwnerComponent().getRouter().attachRouteMatched(this.onRouteChange, this);
 
+                // Cuando termine la autenticación, validar la ruta en la que se quedó
+                this.getOwnerComponent().getEventBus().subscribe(
+                    "usuario", "autenticado", this._revisarRutaActual, this
+                );
+
                 // Modelos de simulacion de datos para la cabecera
                 var oHeaderData = {
                     numeroNotificaciones: 4,
@@ -131,7 +136,20 @@ sap.ui.define(
             },
 
             onRouteChange: function (oEvent) {
-                const sRouteName = oEvent.getParameter("name");
+                this._validarRuta(oEvent.getParameter("name"));
+            },
+
+            _revisarRutaActual: function () {
+                const oRouter = this.getOwnerComponent().getRouter();
+                const oInfo = oRouter.getRouteInfoByHash(
+                    oRouter.getHashChanger().getHash()
+                );
+                if (oInfo) {
+                    this._validarRuta(oInfo.name);
+                }
+            },
+
+            _validarRuta: function (sRouteName) {
                 const oRouter = this.getOwnerComponent().getRouter();
                 const oUiModel = this.getOwnerComponent().getModel("uiPantalla");
                 const oSideNavigation = this.byId("sideNavigation");
@@ -191,21 +209,15 @@ sap.ui.define(
                 if (!oRuta) {
                     oRouter.navTo("RouteMain", {}, true);
                     return;
-                }
-                if (!oUiModel) {
-                    if (sRouteName !== "RouteMain") {
-                        oRouter.navTo("RouteMain", {}, true);
-                    }
+                } 
+
+                // Todavía no se sabe quién es el usuario: no redirigir.
+                // Se vuelve a validar cuando Component avise que terminó.
+                if (!oUiModel ||
+                    oUiModel.getProperty("/autenticacionFinalizada") !== true) {
                     return;
                 }
-                const bFinalizada =
-                    oUiModel.getProperty("/autenticacionFinalizada") === true;
-                if (!bFinalizada) {
-                    if (sRouteName !== "RouteMain") {
-                        oRouter.navTo("RouteMain", {}, true);
-                    }
-                    return;
-                }
+
                 const bEsAdmin =
                     oUiModel.getProperty("/esAdministrador") === true;
                 const bEsConsultor =

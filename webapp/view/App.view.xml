@@ -14,7 +14,7 @@
                     </layoutData>
                 </Button>
                 <ToolbarSpacer/>
-                <Title text="Gestión de Actividades de Consultoría" level="H2"/>
+                <Title text="{uiPantalla>/tituloHeader}" level="H2"/>
                 <ToolbarSpacer/>
                 <Button 
                     icon="sap-icon://bell" 
@@ -42,15 +42,37 @@
             <tnt:SideNavigation id="sideNavigation" itemSelect=".onNavigationSelect" expanded="false" >
                 <tnt:NavigationList>
                     <tnt:NavigationListItem text="Inicio" key="home" icon="sap-icon://home" />
-                    <tnt:NavigationListItem text="{i18n>app1}" key="registrarActividad" icon="sap-icon://add-activity" />
-                    <tnt:NavigationListItem text="{i18n>app2}" key="calendarioActividades" icon="sap-icon://calendar" />
-                    <tnt:NavigationListItem text="{i18n>app4}" key="reporteMensual" icon="sap-icon://pending" />
-                    <tnt:NavigationListItem text="{i18n>app5}" key="historial" icon="sap-icon://customer-history" />
-                    <tnt:NavigationListItem text="{i18n>appAdmin1}" key="panelCumplimiento" icon="sap-icon://activity-2" />
-                    <tnt:NavigationListItem text="{i18n>appAdmin2}" key="clientesProyectos" icon="sap-icon://company-view" />
-                    <tnt:NavigationListItem text="{i18n>appAdmin3}" key="perfiles" icon="sap-icon://employee-lookup" />
-                    <tnt:NavigationListItem text="{i18n>appAdmin4}" key="configuracion" icon="sap-icon://customize" />
-                    <tnt:NavigationListItem text="{i18n>appAdmin5}" key="consolidacion" icon="sap-icon://complete" />
+
+                    <!-- CONSULTORÍA -->
+                    <tnt:NavigationListItem text="{i18n>app1}" 
+                        key="registrarActividad" icon="sap-icon://add-activity" 
+                        visible="{= ${uiPantalla>/esConsultor} === true }" />
+                    <tnt:NavigationListItem text="{i18n>app2}"  
+                        key="calendarioActividades" icon="sap-icon://calendar" 
+                        visible="{= ${uiPantalla>/esConsultor} === true }" />
+                    <tnt:NavigationListItem text="{i18n>app4}" 
+                        key="reporteMensual" icon="sap-icon://pending" 
+                        visible="{= ${uiPantalla>/esConsultor} === true }" />
+                    <tnt:NavigationListItem text="{i18n>app5}" 
+                        key="historial" icon="sap-icon://customer-history" 
+                        visible="{= ${uiPantalla>/esConsultor} === true }" />
+                    
+                    <!-- ADMINISTRACIÓN -->
+                    <tnt:NavigationListItem text="{i18n>appAdmin1}" 
+                        key="panelCumplimiento" icon="sap-icon://activity-2" 
+                        visible="{= ${uiPantalla>/esAdministrador} === true }" />
+                    <tnt:NavigationListItem text="{i18n>appAdmin2}" 
+                        key="clientesProyectos" icon="sap-icon://company-view" 
+                        visible="{= ${uiPantalla>/esAdministrador} === true }" />
+                    <tnt:NavigationListItem text="{i18n>appAdmin3}" 
+                        key="perfiles" icon="sap-icon://employee-lookup" 
+                        visible="{= ${uiPantalla>/esAdministrador} === true }" />
+                    <tnt:NavigationListItem text="{i18n>appAdmin4}" 
+                        key="configuracion" icon="sap-icon://customize" 
+                        visible="{= ${uiPantalla>/esAdministrador} === true }" />
+                    <tnt:NavigationListItem text="{i18n>appAdmin5}" 
+                        key="consolidacion" icon="sap-icon://complete" 
+                        visible="{= ${uiPantalla>/esAdministrador} === true }" />
                 </tnt:NavigationList>
             </tnt:SideNavigation>
         </tnt:sideContent>

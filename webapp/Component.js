@@ -35,14 +35,6 @@ sap.ui.define([
                 "device"
             );
 
-            var sRutaClientes = this.getManifestObject()
-                .resolveUri("model/clientes.json");
-
-            this.setModel(
-                new JSONModel(sRutaClientes),
-                "modeloClientes"
-            );
-
             // Inicializar el router conservando las rutas existentes
             this.getRouter().initialize();
 
@@ -91,7 +83,7 @@ sap.ui.define([
                 oEstado.setData({
                     tituloHeader: bAdministrador
                         ? "Panel de administración"
-                        : "Gestión de actividades",
+                        : "Gestión de actividades de consultoría",
                     userName: oUsuario.IdentidadSso,
                     saludo: "Bienvenido, " + oUsuario.IdentidadSso,
                     esConsultor: bConsultor,
@@ -103,28 +95,7 @@ sap.ui.define([
                     perfil: sPerfil
                 });
 
-                // Redirigir solo cuando se está en la ruta inicial.
-                // Las rutas protegidas se controlarán aparte.
-                var sHash = sap.ui.core.routing.HashChanger
-                    .getInstance()
-                    .getHash();
-
-                if (!sHash || sHash === "/") {
-                    if (bAdministrador) {
-                        oRouter.navTo(
-                            "RoutePanelCumplimiento",
-                            {},
-                            true
-                        );
-                    } else {
-                        oRouter.navTo(
-                            "RouteCalendarioActividades",
-                            {},
-                            true
-                        );
-                    }
-                }
-
+                
             } catch (oError) {
                 console.error(
                     "Error al identificar usuario SAP:",
@@ -145,6 +116,9 @@ sap.ui.define([
                     "/saludo",
                     "No fue posible validar el perfil del usuario."
                 );
+            } finally {
+                // Avisar a App.controller que ya se sabe quién es el usuario
+                this.getEventBus().publish("usuario", "autenticado");
             }
         }
 
